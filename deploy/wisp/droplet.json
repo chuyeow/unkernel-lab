@@ -1,0 +1,26 @@
+{
+  "droplet": {
+    "name": "wisp-sgp1",
+    "region": "sgp1",
+    "size": "s-1vcpu-512mb-10gb",
+    "image": "ubuntu-26-04-x64",
+    "tags": ["unkernel-lab"],
+    "monitoring": true,
+    "backups": false
+  },
+  "ssh_key": { "name": "chuyeow id_ed25519 (personal)" },
+  "firewall": {
+    "name": "wisp-web-ssh",
+    "tags": ["unkernel-lab"],
+    "inbound_rules": [
+      { "protocol": "tcp", "ports": "22", "sources": { "addresses": ["0.0.0.0/0", "::/0"] } },
+      { "protocol": "tcp", "ports": "80", "sources": { "addresses": ["0.0.0.0/0", "::/0"] } },
+      { "protocol": "tcp", "ports": "443", "sources": { "addresses": ["0.0.0.0/0", "::/0"] } }
+    ],
+    "outbound_rules": [
+      { "protocol": "tcp", "ports": "0", "destinations": { "addresses": ["0.0.0.0/0", "::/0"] } },
+      { "protocol": "udp", "ports": "0", "destinations": { "addresses": ["0.0.0.0/0", "::/0"] } },
+      { "protocol": "icmp", "ports": "0", "destinations": { "addresses": ["0.0.0.0/0", "::/0"] } }
+    ]
+  }
+}
