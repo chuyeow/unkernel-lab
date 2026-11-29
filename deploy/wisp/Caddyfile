@@ -1,0 +1,14 @@
+# Caddy in front of the Wisp server. Gets a TLS certificate for the name on
+# its own. Only wss://wisp.chuyeow.wtf/<secret>/ reaches the proxy; every
+# other path gets 404. WISP_SECRET comes from /etc/caddy/wisp.env (mode 600,
+# loaded by the systemd drop-in), never from this file. No access log.
+wisp.chuyeow.wtf {
+	@wisp path /{$WISP_SECRET}/*
+	handle @wisp {
+		uri strip_prefix /{$WISP_SECRET}
+		reverse_proxy 127.0.0.1:5001
+	}
+	handle {
+		respond 404
+	}
+}

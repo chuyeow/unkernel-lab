@@ -1,0 +1,16 @@
+{
+  "name": "unkernel-lab-wisp",
+  "private": true,
+  "type": "module",
+  "description": "Wisp proxy that gives the unkernel page's guest outbound TCP",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test.mjs"
+  },
+  "dependencies": {
+    "@mercuryworkshop/wisp-js": "0.5.3"
+  },
+  "allowScripts": {
+    "bufferutil": false
+  }
+}
