@@ -6,18 +6,20 @@ export DEBIAN_FRONTEND=noninteractive
 here=$(cd "$(dirname "$0")" && pwd)
 
 apt-get update -q
-apt-get install -y -q curl gnupg debian-keyring debian-archive-keyring apt-transport-https ufw
+apt="apt-get install -y -q --no-install-recommends"
+$apt curl gnupg debian-keyring debian-archive-keyring apt-transport-https ufw
 
 # Caddy from its official repository.
 if ! command -v caddy >/dev/null; then
 	curl -1sLf https://dl.cloudsmith.io/public/caddy/stable/gpg.key | gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
 	curl -1sLf https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt > /etc/apt/sources.list.d/caddy-stable.list
 	apt-get update -q
-	apt-get install -y -q caddy
+	$apt caddy
 fi
 
-# Node.js from Ubuntu's archive.
-command -v node >/dev/null || apt-get install -y -q nodejs npm
+# Node.js from Ubuntu's archive. --no-install-recommends matters: npm's
+# recommends pull in a desktop's worth of packages (alacritty, X11, fonts).
+command -v node >/dev/null || $apt nodejs npm
 
 # Firewall: SSH and web only.
 ufw allow OpenSSH >/dev/null
