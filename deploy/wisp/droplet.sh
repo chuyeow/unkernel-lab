@@ -8,18 +8,22 @@
 #   ./droplet.sh              apply (key, firewall) and deploy
 #   ./droplet.sh --yes        also create the droplet when missing (USD 4/mo)
 #   --no-deploy               skip deploy.sh
+#   --name NAME               use NAME instead of droplet.json's (a replacement
+#                             built beside the live one; rename it after)
 #
 # Needs curl, jq, and a DigitalOcean token in the Keychain:
 #   security add-generic-password -s unkernel-do -a token -w
 # An existing droplet is never resized or rebuilt; differences are reported.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-check=0 yes=0 deploy=1
-for a in "$@"; do
-	case $a in
+check=0 yes=0 deploy=1 name_override=
+while [ $# -gt 0 ]; do
+	case $1 in
 	--check) check=1 ;; --yes) yes=1 ;; --no-deploy) deploy=0 ;;
-	*) echo "unknown option: $a" >&2; exit 64 ;;
+	--name) name_override=${2:?--name needs a value}; shift ;;
+	*) echo "unknown option: $1" >&2; exit 64 ;;
 	esac
+	shift
 done
 
 key_file=${WISP_SSH_KEY:-$HOME/.ssh/id_ed25519}
@@ -38,7 +42,7 @@ api() {
 	printf '%s' "$out"
 }
 
-spec=$(cat "$here/droplet.json")
+spec=$(jq --arg n "$name_override" 'if $n != "" then .droplet.name = $n else . end' "$here/droplet.json")
 name=$(jq -r .droplet.name <<<"$spec") tag=$(jq -r '.droplet.tags[0]' <<<"$spec")
 fingerprint=$(ssh-keygen -E md5 -lf "$key_file.pub" | awk '{print $2}' | sed 's/^MD5://')
 
